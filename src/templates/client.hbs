@@ -1,0 +1,20 @@
+{{>header}}
+
+{{#if services}}
+{{#each services}}
+import { {{{name}}}{{{@root.postfix}}} } from './services/{{{name}}}{{{@root.postfix}}}';
+{{/each}}
+{{/if}}
+
+export class {{{clientName}}} {
+
+	{{#each services}}
+	public readonly {{{camelCase name}}}: {{{name}}}{{{@root.postfix}}};
+	{{/each}}
+
+	constructor() {
+		{{#each services}}
+		this.{{{camelCase name}}} = new {{{name}}}{{{@root.postfix}}}();
+		{{/each}}
+	}
+}

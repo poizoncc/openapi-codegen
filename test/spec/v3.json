@@ -1,0 +1,1194 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Financial API",
+        "version": "v1.0",
+        "description": "Mock financial data API for testing code generation"
+    },
+    "servers": [
+        {
+            "url": "https://api.finance.local/v1"
+        }
+    ],
+    "paths": {
+        "/accounts": {
+            "get": {
+                "tags": ["Accounts"],
+                "operationId": "getAccounts",
+                "summary": "List all accounts",
+                "parameters": [
+                    {
+                        "name": "currency",
+                        "in": "query",
+                        "schema": { "type": "string", "enum": ["USD", "EUR", "GBP", "RUB"] }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": { "type": "string", "enum": ["active", "frozen", "closed"] }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "schema": { "type": "integer", "default": 20 }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "schema": { "type": "integer", "default": 0 }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedAccountList"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": ["Accounts"],
+                "operationId": "createAccount",
+                "summary": "Create a new account",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/CreateAccountRequest" }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/Account" }
+                            }
+                        }
+                    },
+                    "400": { "description": "Validation error" }
+                }
+            }
+        },
+        "/accounts/{accountId}": {
+            "get": {
+                "tags": ["Accounts"],
+                "operationId": "getAccountById",
+                "summary": "Get account details",
+                "parameters": [
+                    {
+                        "name": "accountId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/Account" }
+                            }
+                        }
+                    },
+                    "404": { "description": "Account not found" }
+                }
+            }
+        },
+        "/accounts/{accountId}/balance": {
+            "get": {
+                "tags": ["Accounts"],
+                "operationId": "getAccountBalance",
+                "summary": "Get current account balance",
+                "parameters": [
+                    {
+                        "name": "accountId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/AccountBalance" }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/transactions": {
+            "get": {
+                "tags": ["Transactions"],
+                "operationId": "getTransactions",
+                "summary": "List transactions with filters",
+                "parameters": [
+                    {
+                        "name": "accountId",
+                        "in": "query",
+                        "schema": { "type": "string", "format": "uuid" }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "schema": { "type": "string", "enum": ["debit", "credit", "transfer", "fee"] }
+                    },
+                    {
+                        "name": "dateFrom",
+                        "in": "query",
+                        "schema": { "type": "string", "format": "date" }
+                    },
+                    {
+                        "name": "dateTo",
+                        "in": "query",
+                        "schema": { "type": "string", "format": "date" }
+                    },
+                    {
+                        "name": "minAmount",
+                        "in": "query",
+                        "schema": { "type": "number" }
+                    },
+                    {
+                        "name": "maxAmount",
+                        "in": "query",
+                        "schema": { "type": "number" }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "schema": { "type": "integer", "default": 50 }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "schema": { "type": "integer", "default": 0 }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/PaginatedTransactionList" }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": ["Transactions"],
+                "operationId": "createTransaction",
+                "summary": "Initiate a new transaction",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/CreateTransactionRequest" }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/Transaction" }
+                            }
+                        }
+                    },
+                    "400": { "description": "Validation error" },
+                    "422": { "description": "Insufficient funds" }
+                }
+            }
+        },
+        "/transactions/{transactionId}": {
+            "get": {
+                "tags": ["Transactions"],
+                "operationId": "getTransactionById",
+                "summary": "Get transaction details",
+                "parameters": [
+                    {
+                        "name": "transactionId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/Transaction" }
+                            }
+                        }
+                    },
+                    "404": { "description": "Transaction not found" }
+                }
+            }
+        },
+        "/transactions/{transactionId}/cancel": {
+            "post": {
+                "tags": ["Transactions"],
+                "operationId": "cancelTransaction",
+                "summary": "Cancel a pending transaction",
+                "parameters": [
+                    {
+                        "name": "transactionId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/CancelTransactionRequest" }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/Transaction" }
+                            }
+                        }
+                    },
+                    "409": { "description": "Transaction already completed" }
+                }
+            }
+        },
+        "/transfers": {
+            "post": {
+                "tags": ["Transfers"],
+                "operationId": "createTransfer",
+                "summary": "Transfer funds between accounts",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/CreateTransferRequest" }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/Transfer" }
+                            }
+                        }
+                    },
+                    "422": { "description": "Insufficient funds or invalid accounts" }
+                }
+            }
+        },
+        "/transfers/{transferId}": {
+            "get": {
+                "tags": ["Transfers"],
+                "operationId": "getTransferById",
+                "summary": "Get transfer details",
+                "parameters": [
+                    {
+                        "name": "transferId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/Transfer" }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/payments": {
+            "post": {
+                "tags": ["Payments"],
+                "operationId": "createPayment",
+                "summary": "Create a payment to an external recipient",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/CreatePaymentRequest" }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/Payment" }
+                            }
+                        }
+                    }
+                }
+            },
+            "get": {
+                "tags": ["Payments"],
+                "operationId": "getPayments",
+                "summary": "List payments",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": { "type": "string", "enum": ["pending", "processing", "completed", "failed"] }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "schema": { "type": "integer", "default": 20 }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": { "$ref": "#/components/schemas/Payment" }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/payments/{paymentId}": {
+            "get": {
+                "tags": ["Payments"],
+                "operationId": "getPaymentById",
+                "summary": "Get payment details",
+                "parameters": [
+                    {
+                        "name": "paymentId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/Payment" }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/cards": {
+            "get": {
+                "tags": ["Cards"],
+                "operationId": "getCards",
+                "summary": "List all cards",
+                "parameters": [
+                    {
+                        "name": "accountId",
+                        "in": "query",
+                        "schema": { "type": "string", "format": "uuid" }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": { "type": "string", "enum": ["active", "blocked", "expired"] }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": { "$ref": "#/components/schemas/Card" }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": ["Cards"],
+                "operationId": "issueCard",
+                "summary": "Issue a new card",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/IssueCardRequest" }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/Card" }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/cards/{cardId}/block": {
+            "post": {
+                "tags": ["Cards"],
+                "operationId": "blockCard",
+                "summary": "Block a card",
+                "parameters": [
+                    {
+                        "name": "cardId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/BlockCardRequest" }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/Card" }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/exchange-rates": {
+            "get": {
+                "tags": ["ExchangeRates"],
+                "operationId": "getExchangeRates",
+                "summary": "Get current exchange rates",
+                "parameters": [
+                    {
+                        "name": "baseCurrency",
+                        "in": "query",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    },
+                    {
+                        "name": "targetCurrencies",
+                        "in": "query",
+                        "schema": { "type": "array", "items": { "type": "string" } }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/ExchangeRateResponse" }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/exchange-rates/convert": {
+            "post": {
+                "tags": ["ExchangeRates"],
+                "operationId": "convertCurrency",
+                "summary": "Convert amount between currencies",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/CurrencyConversionRequest" }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/CurrencyConversionResult" }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/invoices": {
+            "get": {
+                "tags": ["Invoices"],
+                "operationId": "getInvoices",
+                "summary": "List invoices",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": { "type": "string", "enum": ["draft", "sent", "paid", "overdue", "cancelled"] }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "schema": { "type": "integer", "default": 20 }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": { "$ref": "#/components/schemas/Invoice" }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": ["Invoices"],
+                "operationId": "createInvoice",
+                "summary": "Create an invoice",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/CreateInvoiceRequest" }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/Invoice" }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/invoices/{invoiceId}": {
+            "get": {
+                "tags": ["Invoices"],
+                "operationId": "getInvoiceById",
+                "summary": "Get invoice details",
+                "parameters": [
+                    {
+                        "name": "invoiceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/Invoice" }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/reports/spending": {
+            "get": {
+                "tags": ["Reports"],
+                "operationId": "getSpendingReport",
+                "summary": "Get spending report by category",
+                "parameters": [
+                    {
+                        "name": "accountId",
+                        "in": "query",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    },
+                    {
+                        "name": "period",
+                        "in": "query",
+                        "required": true,
+                        "schema": { "type": "string", "enum": ["week", "month", "quarter", "year"] }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/SpendingReport" }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/reports/income-expense": {
+            "get": {
+                "tags": ["Reports"],
+                "operationId": "getIncomeExpenseReport",
+                "summary": "Get income vs expense summary",
+                "parameters": [
+                    {
+                        "name": "accountId",
+                        "in": "query",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    },
+                    {
+                        "name": "dateFrom",
+                        "in": "query",
+                        "required": true,
+                        "schema": { "type": "string", "format": "date" }
+                    },
+                    {
+                        "name": "dateTo",
+                        "in": "query",
+                        "required": true,
+                        "schema": { "type": "string", "format": "date" }
+                    },
+                    {
+                        "name": "groupBy",
+                        "in": "query",
+                        "schema": { "type": "string", "enum": ["day", "week", "month"], "default": "month" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/IncomeExpenseReport" }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/beneficiaries": {
+            "get": {
+                "tags": ["Beneficiaries"],
+                "operationId": "getBeneficiaries",
+                "summary": "List saved beneficiaries",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": { "$ref": "#/components/schemas/Beneficiary" }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": ["Beneficiaries"],
+                "operationId": "createBeneficiary",
+                "summary": "Add a new beneficiary",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/CreateBeneficiaryRequest" }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/Beneficiary" }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/beneficiaries/{beneficiaryId}": {
+            "delete": {
+                "tags": ["Beneficiaries"],
+                "operationId": "deleteBeneficiary",
+                "summary": "Remove a beneficiary",
+                "parameters": [
+                    {
+                        "name": "beneficiaryId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    }
+                ],
+                "responses": {
+                    "204": { "description": "Deleted" },
+                    "404": { "description": "Not found" }
+                }
+            }
+        },
+        "/statements/{accountId}": {
+            "get": {
+                "tags": ["Statements"],
+                "operationId": "getAccountStatement",
+                "summary": "Get account statement for a period",
+                "parameters": [
+                    {
+                        "name": "accountId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    },
+                    {
+                        "name": "dateFrom",
+                        "in": "query",
+                        "required": true,
+                        "schema": { "type": "string", "format": "date" }
+                    },
+                    {
+                        "name": "dateTo",
+                        "in": "query",
+                        "required": true,
+                        "schema": { "type": "string", "format": "date" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/AccountStatement" }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/statements/{accountId}/download": {
+            "get": {
+                "tags": ["Statements"],
+                "operationId": "downloadStatement",
+                "summary": "Download statement as PDF",
+                "parameters": [
+                    {
+                        "name": "accountId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    },
+                    {
+                        "name": "dateFrom",
+                        "in": "query",
+                        "required": true,
+                        "schema": { "type": "string", "format": "date" }
+                    },
+                    {
+                        "name": "dateTo",
+                        "in": "query",
+                        "required": true,
+                        "schema": { "type": "string", "format": "date" }
+                    },
+                    {
+                        "name": "format",
+                        "in": "query",
+                        "schema": { "type": "string", "enum": ["pdf", "csv", "xlsx"], "default": "pdf" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": { "type": "string", "format": "binary" }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Money": {
+                "type": "object",
+                "required": ["amount", "currency"],
+                "properties": {
+                    "amount": { "type": "number", "description": "Amount in minor units (cents)" },
+                    "currency": { "type": "string", "description": "ISO 4217 currency code" }
+                }
+            },
+            "Account": {
+                "type": "object",
+                "required": ["id", "name", "currency", "status", "createdAt"],
+                "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "name": { "type": "string" },
+                    "iban": { "type": "string", "nullable": true },
+                    "currency": { "type": "string" },
+                    "status": { "type": "string", "enum": ["active", "frozen", "closed"] },
+                    "type": { "type": "string", "enum": ["checking", "savings", "business"] },
+                    "balance": { "$ref": "#/components/schemas/Money" },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" }
+                }
+            },
+            "AccountBalance": {
+                "type": "object",
+                "required": ["accountId", "available", "pending", "total"],
+                "properties": {
+                    "accountId": { "type": "string", "format": "uuid" },
+                    "available": { "$ref": "#/components/schemas/Money" },
+                    "pending": { "$ref": "#/components/schemas/Money" },
+                    "total": { "$ref": "#/components/schemas/Money" },
+                    "asOf": { "type": "string", "format": "date-time" }
+                }
+            },
+            "CreateAccountRequest": {
+                "type": "object",
+                "required": ["name", "currency", "type"],
+                "properties": {
+                    "name": { "type": "string" },
+                    "currency": { "type": "string" },
+                    "type": { "type": "string", "enum": ["checking", "savings", "business"] }
+                }
+            },
+            "PaginatedAccountList": {
+                "type": "object",
+                "required": ["items", "total"],
+                "properties": {
+                    "items": { "type": "array", "items": { "$ref": "#/components/schemas/Account" } },
+                    "total": { "type": "integer" },
+                    "limit": { "type": "integer" },
+                    "offset": { "type": "integer" }
+                }
+            },
+            "Transaction": {
+                "type": "object",
+                "required": ["id", "accountId", "type", "amount", "status", "createdAt"],
+                "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "accountId": { "type": "string", "format": "uuid" },
+                    "type": { "type": "string", "enum": ["debit", "credit", "transfer", "fee"] },
+                    "amount": { "$ref": "#/components/schemas/Money" },
+                    "status": { "type": "string", "enum": ["pending", "completed", "cancelled", "failed"] },
+                    "description": { "type": "string", "nullable": true },
+                    "category": { "type": "string", "nullable": true },
+                    "merchantName": { "type": "string", "nullable": true },
+                    "reference": { "type": "string" },
+                    "metadata": {
+                        "type": "object",
+                        "additionalProperties": { "type": "string" },
+                        "nullable": true
+                    },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "completedAt": { "type": "string", "format": "date-time", "nullable": true }
+                }
+            },
+            "CreateTransactionRequest": {
+                "type": "object",
+                "required": ["accountId", "type", "amount"],
+                "properties": {
+                    "accountId": { "type": "string", "format": "uuid" },
+                    "type": { "type": "string", "enum": ["debit", "credit"] },
+                    "amount": { "$ref": "#/components/schemas/Money" },
+                    "description": { "type": "string" },
+                    "category": { "type": "string" },
+                    "metadata": {
+                        "type": "object",
+                        "additionalProperties": { "type": "string" }
+                    }
+                }
+            },
+            "CancelTransactionRequest": {
+                "type": "object",
+                "properties": {
+                    "reason": { "type": "string" }
+                }
+            },
+            "PaginatedTransactionList": {
+                "type": "object",
+                "required": ["items", "total"],
+                "properties": {
+                    "items": { "type": "array", "items": { "$ref": "#/components/schemas/Transaction" } },
+                    "total": { "type": "integer" },
+                    "limit": { "type": "integer" },
+                    "offset": { "type": "integer" }
+                }
+            },
+            "Transfer": {
+                "type": "object",
+                "required": ["id", "fromAccountId", "toAccountId", "amount", "status", "createdAt"],
+                "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "fromAccountId": { "type": "string", "format": "uuid" },
+                    "toAccountId": { "type": "string", "format": "uuid" },
+                    "amount": { "$ref": "#/components/schemas/Money" },
+                    "status": { "type": "string", "enum": ["pending", "completed", "failed"] },
+                    "note": { "type": "string", "nullable": true },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "completedAt": { "type": "string", "format": "date-time", "nullable": true }
+                }
+            },
+            "CreateTransferRequest": {
+                "type": "object",
+                "required": ["fromAccountId", "toAccountId", "amount"],
+                "properties": {
+                    "fromAccountId": { "type": "string", "format": "uuid" },
+                    "toAccountId": { "type": "string", "format": "uuid" },
+                    "amount": { "$ref": "#/components/schemas/Money" },
+                    "note": { "type": "string" }
+                }
+            },
+            "Payment": {
+                "type": "object",
+                "required": ["id", "accountId", "recipientName", "amount", "status", "createdAt"],
+                "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "accountId": { "type": "string", "format": "uuid" },
+                    "recipientName": { "type": "string" },
+                    "recipientIban": { "type": "string" },
+                    "recipientBic": { "type": "string", "nullable": true },
+                    "amount": { "$ref": "#/components/schemas/Money" },
+                    "status": { "type": "string", "enum": ["pending", "processing", "completed", "failed"] },
+                    "purpose": { "type": "string", "nullable": true },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "processedAt": { "type": "string", "format": "date-time", "nullable": true }
+                }
+            },
+            "CreatePaymentRequest": {
+                "type": "object",
+                "required": ["accountId", "recipientName", "recipientIban", "amount"],
+                "properties": {
+                    "accountId": { "type": "string", "format": "uuid" },
+                    "recipientName": { "type": "string" },
+                    "recipientIban": { "type": "string" },
+                    "recipientBic": { "type": "string" },
+                    "amount": { "$ref": "#/components/schemas/Money" },
+                    "purpose": { "type": "string" }
+                }
+            },
+            "Card": {
+                "type": "object",
+                "required": ["id", "accountId", "lastFour", "brand", "status", "expiresAt"],
+                "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "accountId": { "type": "string", "format": "uuid" },
+                    "lastFour": { "type": "string" },
+                    "brand": { "type": "string", "enum": ["visa", "mastercard", "mir"] },
+                    "type": { "type": "string", "enum": ["debit", "credit", "virtual"] },
+                    "status": { "type": "string", "enum": ["active", "blocked", "expired"] },
+                    "holderName": { "type": "string" },
+                    "expiresAt": { "type": "string", "format": "date" },
+                    "dailyLimit": { "$ref": "#/components/schemas/Money" },
+                    "monthlyLimit": { "$ref": "#/components/schemas/Money" }
+                }
+            },
+            "IssueCardRequest": {
+                "type": "object",
+                "required": ["accountId", "type"],
+                "properties": {
+                    "accountId": { "type": "string", "format": "uuid" },
+                    "type": { "type": "string", "enum": ["debit", "credit", "virtual"] },
+                    "dailyLimit": { "$ref": "#/components/schemas/Money" },
+                    "monthlyLimit": { "$ref": "#/components/schemas/Money" }
+                }
+            },
+            "BlockCardRequest": {
+                "type": "object",
+                "required": ["reason"],
+                "properties": {
+                    "reason": { "type": "string", "enum": ["lost", "stolen", "fraud", "user_request"] }
+                }
+            },
+            "ExchangeRate": {
+                "type": "object",
+                "required": ["from", "to", "rate", "timestamp"],
+                "properties": {
+                    "from": { "type": "string" },
+                    "to": { "type": "string" },
+                    "rate": { "type": "number" },
+                    "inverseRate": { "type": "number" },
+                    "timestamp": { "type": "string", "format": "date-time" }
+                }
+            },
+            "ExchangeRateResponse": {
+                "type": "object",
+                "required": ["base", "rates"],
+                "properties": {
+                    "base": { "type": "string" },
+                    "rates": { "type": "array", "items": { "$ref": "#/components/schemas/ExchangeRate" } },
+                    "timestamp": { "type": "string", "format": "date-time" }
+                }
+            },
+            "CurrencyConversionRequest": {
+                "type": "object",
+                "required": ["fromCurrency", "toCurrency", "amount"],
+                "properties": {
+                    "fromCurrency": { "type": "string" },
+                    "toCurrency": { "type": "string" },
+                    "amount": { "type": "number" }
+                }
+            },
+            "CurrencyConversionResult": {
+                "type": "object",
+                "required": ["fromAmount", "toAmount", "rate"],
+                "properties": {
+                    "fromAmount": { "$ref": "#/components/schemas/Money" },
+                    "toAmount": { "$ref": "#/components/schemas/Money" },
+                    "rate": { "type": "number" },
+                    "timestamp": { "type": "string", "format": "date-time" }
+                }
+            },
+            "Invoice": {
+                "type": "object",
+                "required": ["id", "number", "amount", "status", "issuedAt", "dueDate"],
+                "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "number": { "type": "string" },
+                    "recipientName": { "type": "string" },
+                    "recipientEmail": { "type": "string", "format": "email" },
+                    "amount": { "$ref": "#/components/schemas/Money" },
+                    "status": { "type": "string", "enum": ["draft", "sent", "paid", "overdue", "cancelled"] },
+                    "lineItems": { "type": "array", "items": { "$ref": "#/components/schemas/InvoiceLineItem" } },
+                    "issuedAt": { "type": "string", "format": "date-time" },
+                    "dueDate": { "type": "string", "format": "date" },
+                    "paidAt": { "type": "string", "format": "date-time", "nullable": true }
+                }
+            },
+            "InvoiceLineItem": {
+                "type": "object",
+                "required": ["description", "quantity", "unitPrice"],
+                "properties": {
+                    "description": { "type": "string" },
+                    "quantity": { "type": "integer" },
+                    "unitPrice": { "$ref": "#/components/schemas/Money" },
+                    "total": { "$ref": "#/components/schemas/Money" }
+                }
+            },
+            "CreateInvoiceRequest": {
+                "type": "object",
+                "required": ["recipientName", "recipientEmail", "lineItems", "dueDate", "currency"],
+                "properties": {
+                    "recipientName": { "type": "string" },
+                    "recipientEmail": { "type": "string", "format": "email" },
+                    "lineItems": { "type": "array", "items": { "$ref": "#/components/schemas/InvoiceLineItem" } },
+                    "dueDate": { "type": "string", "format": "date" },
+                    "currency": { "type": "string" },
+                    "notes": { "type": "string" }
+                }
+            },
+            "SpendingCategory": {
+                "type": "object",
+                "required": ["category", "amount", "percentage", "transactionCount"],
+                "properties": {
+                    "category": { "type": "string" },
+                    "amount": { "$ref": "#/components/schemas/Money" },
+                    "percentage": { "type": "number" },
+                    "transactionCount": { "type": "integer" }
+                }
+            },
+            "SpendingReport": {
+                "type": "object",
+                "required": ["accountId", "period", "totalSpent", "categories"],
+                "properties": {
+                    "accountId": { "type": "string", "format": "uuid" },
+                    "period": { "type": "string" },
+                    "totalSpent": { "$ref": "#/components/schemas/Money" },
+                    "categories": { "type": "array", "items": { "$ref": "#/components/schemas/SpendingCategory" } }
+                }
+            },
+            "IncomeExpensePeriod": {
+                "type": "object",
+                "required": ["periodStart", "periodEnd", "income", "expenses", "net"],
+                "properties": {
+                    "periodStart": { "type": "string", "format": "date" },
+                    "periodEnd": { "type": "string", "format": "date" },
+                    "income": { "$ref": "#/components/schemas/Money" },
+                    "expenses": { "$ref": "#/components/schemas/Money" },
+                    "net": { "$ref": "#/components/schemas/Money" }
+                }
+            },
+            "IncomeExpenseReport": {
+                "type": "object",
+                "required": ["accountId", "periods", "totalIncome", "totalExpenses", "totalNet"],
+                "properties": {
+                    "accountId": { "type": "string", "format": "uuid" },
+                    "periods": { "type": "array", "items": { "$ref": "#/components/schemas/IncomeExpensePeriod" } },
+                    "totalIncome": { "$ref": "#/components/schemas/Money" },
+                    "totalExpenses": { "$ref": "#/components/schemas/Money" },
+                    "totalNet": { "$ref": "#/components/schemas/Money" }
+                }
+            },
+            "Beneficiary": {
+                "type": "object",
+                "required": ["id", "name", "iban", "createdAt"],
+                "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "name": { "type": "string" },
+                    "iban": { "type": "string" },
+                    "bic": { "type": "string", "nullable": true },
+                    "bankName": { "type": "string", "nullable": true },
+                    "createdAt": { "type": "string", "format": "date-time" }
+                }
+            },
+            "CreateBeneficiaryRequest": {
+                "type": "object",
+                "required": ["name", "iban"],
+                "properties": {
+                    "name": { "type": "string" },
+                    "iban": { "type": "string" },
+                    "bic": { "type": "string" },
+                    "bankName": { "type": "string" }
+                }
+            },
+            "StatementEntry": {
+                "type": "object",
+                "required": ["date", "description", "amount", "runningBalance"],
+                "properties": {
+                    "date": { "type": "string", "format": "date-time" },
+                    "description": { "type": "string" },
+                    "reference": { "type": "string" },
+                    "amount": { "$ref": "#/components/schemas/Money" },
+                    "runningBalance": { "$ref": "#/components/schemas/Money" }
+                }
+            },
+            "AccountStatement": {
+                "type": "object",
+                "required": ["accountId", "dateFrom", "dateTo", "openingBalance", "closingBalance", "entries"],
+                "properties": {
+                    "accountId": { "type": "string", "format": "uuid" },
+                    "dateFrom": { "type": "string", "format": "date" },
+                    "dateTo": { "type": "string", "format": "date" },
+                    "openingBalance": { "$ref": "#/components/schemas/Money" },
+                    "closingBalance": { "$ref": "#/components/schemas/Money" },
+                    "totalCredits": { "$ref": "#/components/schemas/Money" },
+                    "totalDebits": { "$ref": "#/components/schemas/Money" },
+                    "entries": { "type": "array", "items": { "$ref": "#/components/schemas/StatementEntry" } }
+                }
+            }
+        }
+    }
+}
